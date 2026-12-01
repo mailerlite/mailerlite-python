@@ -1,3 +1,4 @@
+import mailerlite as MailerLite
 import pytest
 from mailerlite.exceptions import EmptyIdError, InvalidIdError
 from mailerlite.sdk import _params
@@ -106,3 +107,56 @@ class TestParams:
     )
     def test_idempotency_headers_send_the_key_as_given(self, key):
         assert _params.idempotency_headers(key) == {"Idempotency-Key": key}
+
+
+@pytest.mark.parametrize(
+    "resource, method, args, path, key, value",
+    [
+        ("fields", "list", (), "/fields", "name", "Company"),
+        ("forms", "list", ("popup",), "/forms/popup", "name", "Welcome"),
+        ("forms", "get_subscribers", (7,), "/forms/7/subscribers", "status", "active"),
+        (
+            "ecommerce_categories",
+            "list",
+            (1,),
+            "/ecommerce/shops/1/categories",
+            "name",
+            "Hats",
+        ),
+        (
+            "ecommerce_customers",
+            "list",
+            (1,),
+            "/ecommerce/shops/1/customers",
+            "email",
+            "a@b.test",
+        ),
+        ("ecommerce_orders", "list", (1,), "/ecommerce/shops/1/orders", "email_id", 55),
+        (
+            "ecommerce_products",
+            "list",
+            (1,),
+            "/ecommerce/shops/1/products",
+            "enabled",
+            1,
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "with_filter", [False, True], ids=["null-filter", "with-filter"]
+)
+def test_list_sends_optional_filter(
+    resource, method, args, path, key, value, with_filter, sent_request
+):
+    client = MailerLite.Client({"api_key": "test"})
+    filter_value = {key: value} if with_filter else None
+
+    getattr(getattr(client, resource), method)(*args, limit=10, filter=filter_value)
+
+    request = sent_request()
+    expected = {"limit": 10}
+    if with_filter:
+        expected[f"filter[{key}]"] = value
+    assert request.method == "GET"
+    assert request.path == path
+    assert request.params == expected
