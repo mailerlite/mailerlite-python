@@ -301,3 +301,22 @@ class TestCreateSimpleEditorCampaign:
     def test_editor_simple_is_exported_from_the_package(self):
         assert EDITOR_SIMPLE == "simple"
         assert MailerLite.EDITOR_SIMPLE == EDITOR_SIMPLE
+
+
+@pytest.mark.parametrize(
+    "filters, expected_params",
+    [
+        ({}, {"limit": 10}),
+        ({"filter": None}, {"limit": 10}),
+        ({"filter": {"status": "ready"}}, {"limit": 10, "filter[status]": "ready"}),
+    ],
+)
+def test_list_sends_optional_filter(filters, expected_params, sent_request):
+    client = MailerLite.Client({"api_key": "test"})
+
+    client.campaigns.list(limit=10, **filters)
+
+    request = sent_request()
+    assert request.method == "GET"
+    assert request.path == "/campaigns"
+    assert request.params == expected_params
