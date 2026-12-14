@@ -152,7 +152,7 @@ class Campaigns(object):
 
         Checks a draft campaign's content and inbox placement before it is sent.
         Content checks finish in seconds, inbox placement takes a few minutes, so
-        poll `get_deliverability_check()` until `status` is `complete` or `failed`.
+        poll `get_deliverability_check()` until `placement.status` is `complete` or `failed`.
         Returns the running check instead of starting another. Limited to 10
         starts per hour per account.
         Ref: https://developers.mailerlite.com/api/campaigns#start-a-deliverability-check
