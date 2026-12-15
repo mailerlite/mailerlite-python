@@ -1297,6 +1297,9 @@ import mailerlite as MailerLite
 
 client = MailerLite.Client({"api_key": "your-api-key"})
 
+campaign_id = 123456
+check_id = 1
+
 response = client.campaigns.get_deliverability_check(campaign_id, check_id)
 ```
 
