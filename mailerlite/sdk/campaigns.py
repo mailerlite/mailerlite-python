@@ -146,6 +146,59 @@ class Campaigns(object):
             "POST", f"{self.base_api_url}/{campaign_id}/cancel"
         ).json()
 
+    def start_deliverability_check(self, campaign_id):
+        """
+        Start a deliverability check
+
+        Checks a draft campaign's content and inbox placement before it is sent.
+        Content checks finish in seconds, inbox placement takes a few minutes, so
+        poll `get_deliverability_check()` until `placement.status` is `complete` or `failed`.
+        Returns the running check instead of starting another. Limited to 10
+        starts per hour per account.
+        Ref: https://developers.mailerlite.com/api/campaigns#start-a-deliverability-check
+
+        :param campaign_id: int Id of the campaign
+        :return: JSON array
+        :rtype: dict
+        """
+
+        if not isinstance(campaign_id, int):
+            raise TypeError(
+                f"`campaign_id` type is not valid. Expected `int`, got {type(campaign_id)}."
+            )
+
+        return self.api_client.request(
+            "POST", f"{self.base_api_url}/{campaign_id}/deliverability-checks"
+        ).json()
+
+    def get_deliverability_check(self, campaign_id, check_id):
+        """
+        Get a deliverability check
+
+        `score` is null until the check is complete. `is_outdated` turns true once
+        the email changes, so start a new check after editing it.
+        Ref: https://developers.mailerlite.com/api/campaigns#get-a-deliverability-check
+
+        :param campaign_id: int Id of the campaign
+        :param check_id: int Id of the deliverability check
+        :return: JSON array
+        :rtype: dict
+        """
+
+        if not isinstance(campaign_id, int):
+            raise TypeError(
+                f"`campaign_id` type is not valid. Expected `int`, got {type(campaign_id)}."
+            )
+
+        if not isinstance(check_id, int):
+            raise TypeError(
+                f"`check_id` type is not valid. Expected `int`, got {type(check_id)}."
+            )
+
+        return self.api_client.request(
+            "GET", f"{self.base_api_url}/{campaign_id}/deliverability-checks/{check_id}"
+        ).json()
+
     def delete(self, campaign_id):
         """
         Delete a campaign

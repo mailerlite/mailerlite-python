@@ -96,6 +96,8 @@ For more information how to obtain an API key visit the [following link](https:/
     - [Update a campaign](#update-a-campaign)
     - [Schedule a campaign](#schedule-a-campaign)
     - [Cancel a campaign](#cancel-a-campaign)
+    - [Start a deliverability check](#start-a-deliverability-check)
+    - [Get a deliverability check](#get-a-deliverability-check)
     - [Delete a campaign](#delete-a-campaign)
     - [Get subscribers activity for a campaign](#get-subscribers-activity-for-a-campaign)
   - [Emails](#emails)
@@ -1267,6 +1269,38 @@ client = MailerLite.Client({"api_key": "your-api-key"})
 campaign_id = 123456
 
 response = client.campaigns.cancel(campaign_id)
+```
+
+### Start a deliverability check
+<a name="start-a-deliverability-check"></a>
+
+Checks a draft campaign's content and inbox placement before you send it. Content checks finish in seconds, but inbox placement takes a few minutes, so poll the check until `placement.status` is `complete` or `failed`. Starting a check while one is running, or before the email has changed, returns the existing check. You can start 10 checks per hour per account.
+
+```python
+import mailerlite as MailerLite
+
+client = MailerLite.Client({"api_key": "your-api-key"})
+
+campaign_id = 123456
+
+response = client.campaigns.start_deliverability_check(campaign_id)
+check_id = int(response["data"]["id"])
+```
+
+### Get a deliverability check
+<a name="get-a-deliverability-check"></a>
+
+`score` is null until the check is complete. `is_outdated` turns true once the email changes, so start a new check after editing it.
+
+```python
+import mailerlite as MailerLite
+
+client = MailerLite.Client({"api_key": "your-api-key"})
+
+campaign_id = 123456
+check_id = 1
+
+response = client.campaigns.get_deliverability_check(campaign_id, check_id)
 ```
 
 ### Delete a campaign
