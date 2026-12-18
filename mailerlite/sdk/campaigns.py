@@ -1,5 +1,7 @@
 from __future__ import absolute_import
 
+from mailerlite.sdk._params import query_params
+
 
 class Campaigns(object):
     # Campaigns base API uri
@@ -87,19 +89,9 @@ class Campaigns(object):
 
         available_params = ["filter", "page", "limit"]
 
-        params = locals()
-        query_params = {}
-        for key, val in params["kwargs"].items():
-            if key not in available_params:
-                raise TypeError("Got an unknown argument '%s'" % key)
-
-            if key == "filter":
-                for filter_key, filter_value in val.items():
-                    query_params[f"filter[{filter_key}]"] = filter_value
-            else:
-                query_params[key] = val
-
-        return self.api_client.request("GET", self.base_api_url, query_params).json()
+        return self.api_client.request(
+            "GET", self.base_api_url, query_params(kwargs, available_params)
+        ).json()
 
     def schedule(self, campaign_id, schedule):
         """

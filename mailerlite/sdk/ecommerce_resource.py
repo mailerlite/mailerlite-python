@@ -1,5 +1,7 @@
 from __future__ import absolute_import
 
+from mailerlite.sdk._params import query_params
+
 
 class EcommerceResource(object):
     # E-commerce base API uri
@@ -22,14 +24,4 @@ class EcommerceResource(object):
 
     @staticmethod
     def _query_params(kwargs, available_params):
-        query_params = {}
-        for key, val in kwargs.items():
-            if key not in available_params:
-                raise TypeError("Got an unknown argument '%s'" % key)
-            if key == "filter":
-                for filter_key, filter_value in val.items():
-                    query_params[f"filter[{filter_key}]"] = filter_value
-            else:
-                query_params[key] = val
-
-        return query_params
+        return query_params(kwargs, available_params)

@@ -1,5 +1,7 @@
 from __future__ import absolute_import
 
+from mailerlite.sdk._params import query_params
+
 
 class Forms(object):
     # Forms base API uri
@@ -21,20 +23,8 @@ class Forms(object):
 
         available_params = ["limit", "page", "filter", "sort"]
 
-        params = locals()
-        query_params = {}
-        for key, val in params["kwargs"].items():
-            if key not in available_params:
-                raise TypeError("Got an unknown argument '%s'" % key)
-
-            if key == "filter":
-                for filter_key, filter_value in val.items():
-                    query_params[f"filter[{filter_key}]"] = filter_value
-            else:
-                query_params[key] = val
-
         return self.api_client.request(
-            "GET", f"{self.base_api_url}/{type}", query_params
+            "GET", f"{self.base_api_url}/{type}", query_params(kwargs, available_params)
         ).json()
 
     def get(self, form_id):
@@ -101,20 +91,10 @@ class Forms(object):
 
         available_params = ["limit", "page", "filter"]
 
-        params = locals()
-        query_params = {}
-        for key, val in params["kwargs"].items():
-            if key not in available_params:
-                raise TypeError("Got an unknown argument '%s'" % key)
-
-            if key == "filter":
-                for filter_key, filter_value in val.items():
-                    query_params[f"filter[{filter_key}]"] = filter_value
-            else:
-                query_params[key] = val
-
         return self.api_client.request(
-            "GET", f"{self.base_api_url}/{form_id}/subscribers", query_params
+            "GET",
+            f"{self.base_api_url}/{form_id}/subscribers",
+            query_params(kwargs, available_params),
         ).json()
 
     def delete(self, form_id):
