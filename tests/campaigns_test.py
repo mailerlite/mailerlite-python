@@ -320,3 +320,46 @@ def test_list_sends_optional_filter(filters, expected_params, sent_request):
     assert request.method == "GET"
     assert request.path == "/campaigns"
     assert request.params == expected_params
+
+
+class TestDeliverabilityCheck:
+    def setup_method(self):
+        self.client = MailerLite.Client({"api_key": "1234567890"})
+
+    def test_start_posts_to_the_campaign_checks(self, mock_api):
+        mock_api.add_response(202, load_fixture("deliverability_check_started.json"))
+
+        response = self.client.campaigns.start_deliverability_check(42)
+
+        assert mock_api.last_request.method == "POST"
+        assert (
+            mock_api.last_request.url
+            == "https://connect.mailerlite.com/api/campaigns/42/deliverability-checks"
+        )
+        assert response["data"]["status"] == "pending"
+        assert response["data"]["score"] is None
+
+    def test_get_reads_the_check(self, mock_api):
+        mock_api.add_response(200, load_fixture("deliverability_check.json"))
+
+        response = self.client.campaigns.get_deliverability_check(42, 1)
+
+        assert mock_api.last_request.method == "GET"
+        assert (
+            mock_api.last_request.url
+            == "https://connect.mailerlite.com/api/campaigns/42/deliverability-checks/1"
+        )
+        assert response["data"]["score"] == 82
+        assert response["data"]["checks"][0]["findings"][0]["phrase"] == "act now"
+
+    @pytest.mark.parametrize(
+        "call",
+        [
+            lambda campaigns: campaigns.start_deliverability_check("42"),
+            lambda campaigns: campaigns.get_deliverability_check("42", 1),
+            lambda campaigns: campaigns.get_deliverability_check(42, "1"),
+        ],
+    )
+    def test_rejects_ids_that_are_not_ints(self, call):
+        with pytest.raises(TypeError):
+            call(self.client.campaigns)
